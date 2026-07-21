@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>股票庫存管理</title>
+    <style>
+        body {
+            font-family: "Microsoft JhengHei", "PingFang TC", sans-serif;
+            background-color: #f4f7f6;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 40px 20px;
+            box-sizing: border-box;
+        }
+        /* 設定區塊 */
+        .settings-container {
+            background-color: #fff9e6;
+            padding: 15px 20px;
+            border-radius: 8px;
+            border: 1px solid #ffd54f;
+            width: 100%;
+            max-width: 800px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+        .settings-container h3 {
+            margin-top: 0;
+            margin-bottom: 10px;
+            color: #333;
+            font-size: 16px;
+        }
+        .settings-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+        .settings-group input {
+            flex: 1;
+            padding: 8px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+        .btn-save-keys {
+            background-color: #6c757d;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        .btn-save-keys:hover {
+            background-color: #5a6268;
+        }
+        
+        .container {
+            background-color: #ffffff;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 800px;
+        }
+        h2 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 20px;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            color: #555;
+            font-weight: bold;
+        }
+        .form-group input[type="text"],
+        .form-group input[type="number"] {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            box-sizing: border-box;
+            font-size: 16px;
+        }
+
+        .radio-group {
+            display: flex;
+            gap: 15px;
+        }
+        .radio-group label {
+            font-weight: normal;
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+        }
+        .radio-group input[type="radio"] {
+            margin-right: 5px;
+            transform: scale(1.2);
+        }
+
+        .qty-group {
+            display: flex;
+            align-items: stretch;
+        }
+        .qty-btn {
+            background-color: #e9ecef;
+            border: 1px solid #ccc;
+            padding: 10px 15px;
+            font-size: 18px;
+            font-weight: bold;
+            color: #495057;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            user-select: none;
+        }
+        .qty-btn:hover { background-color: #dde2e6; }
+        .qty-btn:active { background-color: #ced4da; }
+        .minus-btn { border-radius: 5px 0 0 5px; }
+        .plus-btn { border-radius: 0 5px 5px 0; }
+        .qty-group input[type="number"] {
+            border-radius: 0; 
+            text-align: center;
+            border-left: none;
+            border-right: none;
+        }
+        .qty-group input[type=number]::-webkit-inner-spin-button, 
+        .qty-group input[type=number]::-webkit-outer-spin-button { 
+            -webkit-appearance: none; 
+            margin: 0; 
+        }
+        .qty-group input[type=number] { -moz-appearance: textfield; }
+
+        .button-group {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 25px;
+        }
+        .btn {
+            width: 48%;
+            padding: 12px;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+        .btn-submit { background-color: #28a745; color: white; }
+        .btn-submit:hover { background-color: #218838; }
+        .btn-cancel { background-color: #dc3545; color: white; }
+        .btn-cancel:hover { background-color: #c82333; }
+
+        .inventory-section {
+            margin-top: 40px;
+            border-top: 2px dashed #ddd;
+            padding-top: 20px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+        th, td {
+            padding: 12px;
+            text-align: center;
+            border-bottom: 1px solid #eee;
+        }
+        th {
+            background-color: #f8f9fa;
+            color: #333;
+            font-weight: bold;
+            white-space: nowrap;
+        }
+        tfoot {
+            background-color: #fff9e6;
+            border-top: 2px solid #ccc;
+        }
+        .type-buy, .profit-positive { color: #dc3545; font-weight: bold; }
+        .type-sell, .profit-negative { color: #28a745; font-weight: bold; }
+        .btn-delete {
+            background-color: #6c757d;
+            color: white;
+            border: none;
+            padding: 6px 10px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        .btn-delete:hover { background-color: #5a6268; }
+        .btn-analyze {
+            background-color: #007bff;
+            color: white;
+            border: none;
+            padding: 6px 10px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background-color 0.2s;
+        }
+        .btn-analyze:hover { background-color: #0056b3; }
+        .btn-analyze:disabled { background-color: #9abce3; cursor: not-allowed; }
+        .empty-message { text-align: center; color: #888; margin-top: 20px; }
+    </style>
+</head>
+<body>
+
+<!-- API Key 設定區塊 (適用於 GitHub Pages 等純前端環境) -->
+<div class="settings-container">
+    <h3>⚙️ API 金鑰設定 (僅儲存於本地端瀏覽器)</h3>
+    <div class="settings-group">
+        <input type="password" id="geminiKey" placeholder="請輸入 Gemini API Key">
+        <input type="password" id="openaiKey" placeholder="請輸入 OpenAI API Key (用於語音)">
+        <button class="btn-save-keys" id="saveKeysBtn">儲存金鑰</button>
+    </div>
+    <small style="color: #666;">※ 為保障安全，請勿將包含真實金鑰的原始碼上傳至公開的 GitHub 數據庫。</small>
+</div>
+
+<div class="container">
+    <h2>新增股票庫存</h2>
+    <form id="stockForm">
+        <div class="form-group">
+            <label for="symbol">商品 (代號/名稱)</label>
+            <input type="text" id="symbol" placeholder="例如: 2330 或 台積電" required>
+        </div>
+
+        <div class="form-group">
+            <label>買賣方向</label>
+            <div class="radio-group">
+                <label><input type="radio" name="tradeType" value="buy" checked> 買進</label>
+                <label><input type="radio" name="tradeType" value="sell"> 賣出</label>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="shares">股數</label>
+            <div class="qty-group">
+                <button type="button" class="qty-btn minus-btn" id="sharesMinusBtn">-</button>
+                <input type="number" id="shares" placeholder="輸入股數" required min="1" value="1">
+                <button type="button" class="qty-btn plus-btn" id="sharesPlusBtn">+</button>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="price">成交股價</label>
+            <div class="qty-group">
+                <button type="button" class="qty-btn minus-btn" id="priceMinusBtn">-</button>
+                <input type="number" id="price" placeholder="輸入成交價格" required step="0.01" min="0">
+                <button type="button" class="qty-btn plus-btn" id="pricePlusBtn">+</button>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="prevClose">昨天收盤價</label>
+            <div class="qty-group">
+                <button type="button" class="qty-btn minus-btn" id="prevCloseMinusBtn">-</button>
+                <input type="number" id="prevClose" placeholder="輸入昨日收盤價" step="0.01" min="0">
+                <button type="button" class="qty-btn plus-btn" id="prevClosePlusBtn">+</button>
+            </div>
+        </div>
+
+        <div class="button-group">
+            <button type="button" class="btn btn-cancel" id="cancelBtn">取消</button>
+            <button type="submit" class="btn btn-submit" id="submitBtn">加入庫存</button>
+        </div>
+    </form>
+
+    <div class="inventory-section">
+        <h2>庫存清單</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>商品</th>
+                    <th>方向</th>
+                    <th>股數</th>
+                    <th>成交價</th>
+                    <th>昨收價</th>
+                    <th>操作</th>
+                    <th>損益</th>
+                    <th>分析</th> 
+                </tr>
+            </thead>
+            <tbody id="inventoryList"></tbody>
+            <tfoot id="summaryTfoot" style="display: none;">
+                <tr>
+                    <td colspan="6" style="text-align: right; font-weight: bold; padding-right: 20px;">總計損益：</td>
+                    <td id="totalPnl" style="font-weight: bold; font-size: 18px;">0.00</td>
+                    <td></td> 
+                </tr>
+            </tfoot>
+        </table>
+        <div id="emptyMessage" class="empty-message">目前尚無庫存資料</div>
+    </div>
+</div>
+
+<script>
+    // --- 處理 API Keys 的本地儲存 ---
+    const geminiKeyInput = document.getElementById('geminiKey');
+    const openaiKeyInput = document.getElementById('openaiKey');
+    
+    // 網頁載入時讀取本地紀錄
+    window.addEventListener('DOMContentLoaded', () => {
+        geminiKeyInput.value = localStorage.getItem('geminiKey') || '';
+        openaiKeyInput.value = localStorage.getItem('openaiKey') || '';
+    });
+
+    // 儲存金鑰按鈕
+    document.getElementById('saveKeysBtn').addEventListener('click', () => {
+        localStorage.setItem('geminiKey', geminiKeyInput.value.trim());
+        localStorage.setItem('openaiKey', openaiKeyInput.value.trim());
+        alert('金鑰已儲存於瀏覽器中！');
+    });
+
+    // --- 表單與邏輯 ---
+    const form = document.getElementById('stockForm');
+    const cancelBtn = document.getElementById('cancelBtn');
+    const sharesInput = document.getElementById('shares');
+    
+    document.getElementById('sharesMinusBtn').addEventListener('click', function() {
+        let currentValue = parseInt(sharesInput.value) || 0;
+        sharesInput.value = currentValue > 1 ? currentValue - 1 : 1;
+    });
+    document.getElementById('sharesPlusBtn').addEventListener('click', function() {
+        let currentValue = parseInt(sharesInput.value) || 0;
+        sharesInput.value = currentValue + 1;
+    });
+
+    function handlePriceChange(inputId, action) {
+        const input = document.getElementById(inputId);
+        let currentValue = parseFloat(input.value) || 0; 
+        if (action === 'minus') {
+            currentValue = currentValue - 0.01;
+            if (currentValue < 0) currentValue = 0;
+        } else if (action === 'plus') {
+            currentValue = currentValue + 0.01;
+        }
+        input.value = currentValue.toFixed(2);
+    }
+
+    document.getElementById('priceMinusBtn').addEventListener('click', () => handlePriceChange('price', 'minus'));
+    document.getElementById('pricePlusBtn').addEventListener('click', () => handlePriceChange('price', 'plus'));
+    document.getElementById('prevCloseMinusBtn').addEventListener('click', () => handlePriceChange('prevClose', 'minus'));
+    document.getElementById('prevClosePlusBtn').addEventListener('click', () => handlePriceChange('prevClose', 'plus'));
+
+    const inventoryList = document.getElementById('inventoryList');
+    const emptyMessage = document.getElementById('emptyMessage');
+    const summaryTfoot = document.getElementById('summaryTfoot');
+    const totalPnlElement = document.getElementById('totalPnl');
+
+    function updateTotalPnl() {
+        let total = 0;
+        const rows = document.querySelectorAll('#inventoryList tr');
+        rows.forEach(row => {
+            total += parseFloat(row.getAttribute('data-pnl')) || 0;
+        });
+
+        totalPnlElement.textContent = total.toFixed(2);
+        totalPnlElement.className = total > 0 ? 'profit-positive' : (total < 0 ? 'profit-negative' : '');
+
+        if (rows.length === 0) {
+            emptyMessage.style.display = 'block';
+            summaryTfoot.style.display = 'none';
+        } else {
+            emptyMessage.style.display = 'none';
+            summaryTfoot.style.display = 'table-footer-group';
+        }
+    }
+
+    form.addEventListener('submit', function(e) {
+        e.preventDefault(); 
+        const symbol = document.getElementById('symbol').value;
+        const tradeType = document.querySelector('input[name="tradeType"]:checked').value;
+        const shares = parseInt(document.getElementById('shares').value);
+        const price = parseFloat(document.getElementById('price').value);
+        const prevCloseValue = document.getElementById('prevClose').value;
+        const prevClose = prevCloseValue ? parseFloat(prevCloseValue) : null;
+
+        let rowPnl = 0;
+        if (prevClose !== null) {
+            rowPnl = tradeType === 'buy' ? (price - prevClose) * shares : (prevClose - price) * shares;
+        }
+
+        const typeText = tradeType === 'buy' ? '買進' : '賣出';
+        const typeClass = tradeType === 'buy' ? 'type-buy' : 'type-sell';
+        const pnlText = prevClose !== null ? rowPnl.toFixed(2) : '-';
+        const pnlClass = rowPnl > 0 ? 'profit-positive' : (rowPnl < 0 ? 'profit-negative' : '');
+
+        const row = document.createElement('tr');
+        row.setAttribute('data-pnl', rowPnl.toFixed(2));
+        row.innerHTML = `
+            <td>${symbol}</td>
+            <td class="${typeClass}">${typeText}</td>
+            <td>${shares}</td>
+            <td>${price.toFixed(2)}</td>
+            <td>${prevClose !== null ? prevClose.toFixed(2) : '-'}</td>
+            <td><button class="btn-delete">刪除</button></td>
+            <td class="${pnlClass}">${pnlText}</td>
+            <td><button class="btn-analyze" data-symbol="${symbol}">分析</button></td>
+        `;
+
+        inventoryList.appendChild(row);
+        updateTotalPnl();
+        form.reset(); 
+        sharesInput.value = 1; 
+    });
+
+    // --- 實作：呼叫 Gemini API ---
+    async function realGeminiApiCall(symbol) {
+        const apiKey = localStorage.getItem('geminiKey');
+        if (!apiKey) throw new Error("請先在上方設定 Gemini API Key");
+
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${apiKey}`;
+        
+        const response = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                contents: [{
+                    parts: [{ text: `請用繁體中文，針對股票「${symbol}」產生一段大約 50 個字的近期走勢與投資短評。` }]
+                }]
+            })
+        });
+
+        if (!response.ok) throw new Error("Gemini API 呼叫失敗，請檢查金鑰或網路。");
+        
+        const data = await response.json();
+        return data.candidates[0].content.parts[0].text;
+    }
+
+    // --- 實作：呼叫 OpenAI TTS API ---
+    async function realTTSApiCall(text) {
+        const apiKey = localStorage.getItem('openaiKey');
+        if (!apiKey) throw new Error("請先在上方設定 OpenAI API Key");
+
+        const url = 'https://api.openai.com/v1/audio/speech';
+        
+        const response = await fetch(url, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${apiKey}`
+            },
+            body: JSON.stringify({
+                model: "tts-1",
+                input: text,
+                voice: "nova" // OpenAI TTS 語音模型
+            })
+        });
+
+        if (!response.ok) throw new Error("TTS API 呼叫失敗，請檢查金鑰或額度。");
+
+        const audioBlob = await response.blob();
+        const audioUrl = URL.createObjectURL(audioBlob);
+        const audio = new Audio(audioUrl);
+        audio.play();
+
+        audio.onended = () => {
+            URL.revokeObjectURL(audioUrl);
+        };
+    }
+
+    inventoryList.addEventListener('click', async function(e) {
+        if (e.target.classList.contains('btn-delete')) {
+            if(confirm('確定要刪除這筆紀錄嗎？')) {
+                e.target.closest('tr').remove();
+                updateTotalPnl(); 
+            }
+        }
+
+        if (e.target.classList.contains('btn-analyze')) {
+            const btn = e.target;
+            const symbol = btn.getAttribute('data-symbol');
+            
+            btn.disabled = true;
+            btn.textContent = '讀取中...';
+
+            try {
+                // 1. 呼叫真實的 Gemini API
+                const analysisResult = await realGeminiApiCall(symbol);
+                
+                // 2. 顯示結果
+                alert(`【${symbol} 分析報告】\n\n${analysisResult}`);
+                
+                // 3. 呼叫真實的 TTS API
+                await realTTSApiCall(analysisResult);
+
+            } catch (error) {
+                alert(error.message);
+                console.error(error);
+            } finally {
+                btn.disabled = false;
+                btn.textContent = '分析';
+            }
+        }
+    });
+
+    cancelBtn.addEventListener('click', function() {
+        if(confirm("確定要取消輸入並清空表單嗎？")) {
+            form.reset();
+            sharesInput.value = 1; 
+        }
+    });
+</script>
+
+</body>
+</html>
